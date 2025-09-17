@@ -143,7 +143,7 @@ export const StaggeredMenu = ({ isOpen, onClose, onSectionChange }) => {
         />
       </div>
 
-      {/* Botón Close con animación de texto */}
+      {/* Botón Exit con animación de texto */}
       <MenuButton 
         isOpen={isOpen} 
         onClick={onClose}
@@ -301,7 +301,7 @@ export const StaggeredMenu = ({ isOpen, onClose, onSectionChange }) => {
   );
 };
 
-// Componente para botón con animación de texto Info/Close
+// Componente para botón con animación de texto Info/Exit
 export const MenuButton = ({ onClick, scrollY, isMenuOpen, isOpen, style }) => {
   const [textLines, setTextLines] = useState(['Info']);
   const textInnerRef = useRef(null);
@@ -312,9 +312,9 @@ export const MenuButton = ({ onClick, scrollY, isMenuOpen, isOpen, style }) => {
     setIsAnimating(true);
 
     // Lógica exacta del menú HTML original
-    const currentLabel = opening ? 'Info' : 'Close';
-    const targetLabel = opening ? 'Close' : 'Info';
-    const cycles = 3;
+    const currentLabel = opening ? 'Info' : 'Exit';
+    const targetLabel = opening ? 'Exit' : 'Info';
+    const cycles = 1; // transición más limpia y notoria
     
     // Construir secuencia exactamente como en el HTML
     const seq = [currentLabel];
@@ -331,7 +331,9 @@ export const MenuButton = ({ onClick, scrollY, isMenuOpen, isOpen, style }) => {
 
     // Resetear posición inicial
     if (textInnerRef.current) {
-      textInnerRef.current.style.transform = 'translateY(0%)';
+      textInnerRef.current.style.willChange = 'transform';
+      textInnerRef.current.style.backfaceVisibility = 'hidden';
+      textInnerRef.current.style.transform = 'translate3d(0, 0%, 0)';
       textInnerRef.current.style.transition = 'none';
     }
 
@@ -341,18 +343,18 @@ export const MenuButton = ({ onClick, scrollY, isMenuOpen, isOpen, style }) => {
         if (textInnerRef.current) {
           const lineCount = seq.length;
           const finalShift = ((lineCount - 1) / lineCount) * 100;
-          const duration = 0.5 + lineCount * 0.07;
+          const duration = 1.1 + lineCount * 0.05; // más lento para percibir fluidez
           
-          // Transición más fluida con power4.out como el HTML original
-          textInnerRef.current.style.transition = `transform ${duration}s cubic-bezier(0.25, 0.46, 0.45, 0.94)`;
-          textInnerRef.current.style.transform = `translateY(-${finalShift}%)`;
+          // Easing muy suave (easeOutExpo-ish)
+          textInnerRef.current.style.transition = `transform ${duration}s cubic-bezier(0.19, 1, 0.22, 1)`;
+          textInnerRef.current.style.transform = `translate3d(0, -${finalShift}%, 0)`;
 
           // Al completar, resetear para próximo uso
           setTimeout(() => {
             setIsAnimating(false);
             setTextLines([targetLabel]);
             if (textInnerRef.current) {
-              textInnerRef.current.style.transform = 'translateY(0%)';
+              textInnerRef.current.style.transform = 'translate3d(0, 0%, 0)';
               textInnerRef.current.style.transition = 'none';
             }
           }, duration * 1000 + 100); // +100ms buffer
@@ -363,11 +365,11 @@ export const MenuButton = ({ onClick, scrollY, isMenuOpen, isOpen, style }) => {
 
   const handleClick = () => {
     if (typeof isOpen !== 'undefined') {
-      // Es el botón Close del menú
-      animateTextTransition(false); // Close → Info
+      // Es el botón Exit del menú
+      animateTextTransition(false); // Exit → Info
     } else {
       // Es el botón Info principal
-      animateTextTransition(true); // Info → Close
+      animateTextTransition(true); // Info → Exit
     }
     
     // Llamar onClick después de un pequeño delay para que se vea la animación
@@ -380,8 +382,8 @@ export const MenuButton = ({ onClick, scrollY, isMenuOpen, isOpen, style }) => {
   useEffect(() => {
     if (!isAnimating) {
       if (typeof isOpen !== 'undefined') {
-        // Botón Close: debe mostrar "Close" cuando está abierto
-        setTextLines(['Close']);
+        // Botón Exit: debe mostrar "Exit" cuando está abierto
+        setTextLines(['Exit']);
       } else {
         // Botón Info: debe mostrar "Info" cuando el menú está cerrado
         setTextLines(['Info']);
@@ -389,7 +391,7 @@ export const MenuButton = ({ onClick, scrollY, isMenuOpen, isOpen, style }) => {
       
       // Asegurar posición correcta
       if (textInnerRef.current) {
-        textInnerRef.current.style.transform = 'translateY(0%)';
+        textInnerRef.current.style.transform = 'translate3d(0, 0%, 0)';
         textInnerRef.current.style.transition = 'none';
       }
     }
@@ -419,7 +421,7 @@ export const MenuButton = ({ onClick, scrollY, isMenuOpen, isOpen, style }) => {
     );
   }
 
-  // Botón Close del menú
+  // Botón Exit del menú
   return (
     <div style={style}>
       <MenuButtonContent onClick={handleClick} textLines={textLines} textInnerRef={textInnerRef} />
@@ -465,7 +467,9 @@ const MenuButtonContent = ({ onClick, textLines, textInnerRef }) => {
           position: 'relative',
           height: '1em',
           overflow: 'hidden',
-          whiteSpace: 'nowrap'
+          whiteSpace: 'nowrap',
+          WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,1) 20%, rgba(0,0,0,1) 80%, rgba(0,0,0,0))',
+          maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,1) 20%, rgba(0,0,0,1) 80%, rgba(0,0,0,0))'
         }}
       >
         <span 
