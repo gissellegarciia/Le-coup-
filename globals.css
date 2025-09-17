@@ -1,0 +1,95 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&display=swap');
+@import "tailwindcss";
+
+body {
+  font-family: 'Barlow Semi Condensed', Arial, sans-serif;
+  background: #000;
+  color: #fff;
+}
+
+.font-mono {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+/* Estilos del menú con animación de texto Info/Close */
+.menu-item-label {
+  will-change: transform, opacity;
+}
+
+.button-text-wrap {
+  position: relative;
+  height: 1em;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.button-text-inner {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.button-text-line {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+.menu-icon {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu-icon span {
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  border-radius: 1px;
+}
+
+.menu-icon span:first-child {
+  transform: rotate(0deg);
+}
+
+.menu-icon span:last-child {
+  transform: rotate(90deg);
+}
+
+/* Estilos mejorados para hover instantáneo */
+.staggered-menu-item {
+  transition: none !important;
+}
+
+.staggered-menu-item:hover {
+  transition: none !important;
+}
+
+.menu-item-label {
+  transition: none !important;
+}
+
+/* Asegurar que los números se vean correctamente */
+.staggered-menu-item::after {
+  transition: opacity 0.6s ease-out !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .menu-layers,
+  .menu-panel,
+  .staggered-menu-layers,
+  aside {
+    width: min(350px, 80vw) !important;
+  }
+
+  .menu-item-button,
+  .staggered-menu-item {
+    font-size: 2.2rem !important;
+  }
+}
