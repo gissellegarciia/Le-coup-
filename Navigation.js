@@ -314,26 +314,17 @@ export const MenuButton = ({ onClick, scrollY, isMenuOpen, isOpen, style }) => {
     // Lógica exacta del menú HTML original
     const currentLabel = opening ? 'Info' : 'Exit';
     const targetLabel = opening ? 'Exit' : 'Info';
-    const cycles = 1; // transición más limpia y notoria
+    const cycles = 0; // sin ciclos para máxima estabilidad
     
     // Construir secuencia exactamente como en el HTML
-    const seq = [currentLabel];
-    let last = currentLabel;
-    for (let i = 0; i < cycles; i++) {
-      last = last === 'Info' ? 'Close' : 'Info';
-      seq.push(last);
-    }
-    if (last !== targetLabel) seq.push(targetLabel);
-    seq.push(targetLabel);
+    const seq = [currentLabel, targetLabel];
 
     // Actualizar las líneas HTML dinámicamente
     setTextLines(seq);
 
     // Resetear posición inicial
     if (textInnerRef.current) {
-      textInnerRef.current.style.willChange = 'transform';
-      textInnerRef.current.style.backfaceVisibility = 'hidden';
-      textInnerRef.current.style.transform = 'translate3d(0, 0%, 0)';
+      textInnerRef.current.style.transform = 'translateY(0%)';
       textInnerRef.current.style.transition = 'none';
     }
 
@@ -343,18 +334,18 @@ export const MenuButton = ({ onClick, scrollY, isMenuOpen, isOpen, style }) => {
         if (textInnerRef.current) {
           const lineCount = seq.length;
           const finalShift = ((lineCount - 1) / lineCount) * 100;
-          const duration = 1.1 + lineCount * 0.05; // más lento para percibir fluidez
+          const duration = 0.7 + lineCount * 0.06; // duración moderada
           
-          // Easing muy suave (easeOutExpo-ish)
-          textInnerRef.current.style.transition = `transform ${duration}s cubic-bezier(0.19, 1, 0.22, 1)`;
-          textInnerRef.current.style.transform = `translate3d(0, -${finalShift}%, 0)`;
+          // Easing original-like (power4.out-ish)
+          textInnerRef.current.style.transition = `transform ${duration}s cubic-bezier(0.25, 0.46, 0.45, 0.94)`;
+          textInnerRef.current.style.transform = `translateY(-${finalShift}%)`;
 
           // Al completar, resetear para próximo uso
           setTimeout(() => {
             setIsAnimating(false);
             setTextLines([targetLabel]);
             if (textInnerRef.current) {
-              textInnerRef.current.style.transform = 'translate3d(0, 0%, 0)';
+              textInnerRef.current.style.transform = 'translateY(0%)';
               textInnerRef.current.style.transition = 'none';
             }
           }, duration * 1000 + 100); // +100ms buffer
@@ -391,7 +382,7 @@ export const MenuButton = ({ onClick, scrollY, isMenuOpen, isOpen, style }) => {
       
       // Asegurar posición correcta
       if (textInnerRef.current) {
-        textInnerRef.current.style.transform = 'translate3d(0, 0%, 0)';
+        textInnerRef.current.style.transform = 'translateY(0%)';
         textInnerRef.current.style.transition = 'none';
       }
     }
@@ -467,9 +458,7 @@ const MenuButtonContent = ({ onClick, textLines, textInnerRef }) => {
           position: 'relative',
           height: '1em',
           overflow: 'hidden',
-          whiteSpace: 'nowrap',
-          WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,1) 20%, rgba(0,0,0,1) 80%, rgba(0,0,0,0))',
-          maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,1) 20%, rgba(0,0,0,1) 80%, rgba(0,0,0,0))'
+          whiteSpace: 'nowrap'
         }}
       >
         <span 
